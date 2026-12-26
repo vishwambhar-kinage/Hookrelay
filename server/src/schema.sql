@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS users (id SERIAL PRIMARY KEY, google_id TEXT UNIQUE NOT NULL, email TEXT UNIQUE NOT NULL);
+CREATE TABLE IF NOT EXISTS orgs (id SERIAL PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS memberships (user_id INT REFERENCES users, org_id INT REFERENCES orgs,
+  role TEXT NOT NULL CHECK (role IN ('admin','developer','viewer')), PRIMARY KEY (user_id, org_id));
+CREATE TABLE IF NOT EXISTS endpoints (id SERIAL PRIMARY KEY, org_id INT REFERENCES orgs, url TEXT NOT NULL, secret TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS api_keys (id SERIAL PRIMARY KEY, org_id INT REFERENCES orgs, key_hash TEXT UNIQUE NOT NULL);
+CREATE TABLE IF NOT EXISTS events (id SERIAL PRIMARY KEY, org_id INT REFERENCES orgs, idem_key TEXT NOT NULL,
+  type TEXT NOT NULL, payload JSONB NOT NULL, UNIQUE (org_id, idem_key));
+CREATE TABLE IF NOT EXISTS deliveries (id SERIAL PRIMARY KEY, event_id INT REFERENCES events, endpoint_id INT REFERENCES endpoints,
+  status TEXT NOT NULL DEFAULT 'pending', attempts INT NOT NULL DEFAULT 0, response_code INT, updated_at TIMESTAMPTZ DEFAULT now());
